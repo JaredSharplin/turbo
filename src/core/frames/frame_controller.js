@@ -364,7 +364,9 @@ export class FrameController {
     this.action = action
 
     if (this.action) {
-      const pageSnapshot = PageSnapshot.fromElement(frame).clone()
+      const pageSnapshot = PageSnapshot.fromElement(frame)
+      const shouldCacheSnapshot = pageSnapshot.isCacheable
+      const snapshot = shouldCacheSnapshot ? pageSnapshot.clone() : null
       const { visitCachedSnapshot } = frame.delegate
 
       frame.delegate.fetchResponseLoaded = async (fetchResponse) => {
@@ -378,7 +380,8 @@ export class FrameController {
             willRender: false,
             updateHistory: false,
             restorationIdentifier: this.restorationIdentifier,
-            snapshot: pageSnapshot
+            snapshot,
+            shouldCacheSnapshot
           }
 
           if (this.action) options.action = this.action
